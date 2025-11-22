@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌿 Kasvikirjasto</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+      font-size: 2.5em;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .plants-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      padding: 20px 0;
+    }
+
+    .plant-card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .plant-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    }
+
+    .plant-name {
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+
+    .plant-species {
+      font-style: italic;
+      color: #666;
+      margin-bottom: 15px;
+      font-size: 0.9em;
+    }
+
+    .plant-info {
+      margin: 10px 0;
+      padding: 8px;
+      background: #f5f5f5;
+      border-radius: 8px;
+    }
+
+    .plant-info strong {
+      color: #764ba2;
+    }
+
+    .loading {
+      text-align: center;
+      color: white;
+      font-size: 1.5em;
+      margin-top: 50px;
+    }
+
+    .error {
+      text-align: center;
+      color: #ff6b6b;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px auto;
+      max-width: 500px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌿 Kasvikirjasto 🌱</h1>
+    <div id="plants-container" class="plants-grid">
+      <div class="loading">Ladataan kasveja...</div>
+    </div>
+  </div>
+
+  <script>
+    // Hae kasvit API:sta
+    async function loadPlants() {
+      try {
+        const response = await fetch('/plants');
+        
+        if (!response.ok) {
+          throw new Error('Virhe kasvien haussa');
+        }
+        
+        const plants = await response.json();
+        displayPlants(plants);
+        
+      } catch (error) {
+        console.error('Virhe:', error);
+        document.getElementById('plants-container').innerHTML = 
+          `<div class="error">❌ Virhe kasvien lataamisessa: ${error.message}</div>`;
+      }
+    }
+
+    // Näytä kasvit sivulla
+    function displayPlants(plants) {
+      const container = document.getElementById('plants-container');
+      
+      if (plants.length === 0) {
+        container.innerHTML = '<div class="loading">Ei kasveja vielä</div>';
+        return;
+      }
+      
+      container.innerHTML = plants.map(plant => `
+        <div class="plant-card">
+          <div class="plant-name">${plant.name}</div>
+          <div class="plant-species">${plant.species}</div>
+          
+          <div class="plant-info">
+            <strong>📍 Sijainti:</strong> ${plant.location || 'Ei tiedossa'}
+          </div>
+          
+          <div class="plant-info">
+            <strong>💧 Kastelu:</strong> ${plant.watering_frequency || 'Ei tiedossa'}
+          </div>
+          
+          <div class="plant-info">
+            <strong>📝 Huomiot:</strong> ${plant.notes || 'Ei huomioita'}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Lataa kasvit kun sivu latautuu
+    loadPlants();
+  </script>
+</body>
+</html>
+```
+
+---
+
